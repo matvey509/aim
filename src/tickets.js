@@ -1,4 +1,5 @@
 import {ActionRowBuilder,ButtonBuilder,ButtonStyle,EmbedBuilder,StringSelectMenuBuilder,ModalBuilder,TextInputBuilder,TextInputStyle} from 'discord.js';
+import {types} from './panels.js';
 import {getEmoji} from './emojis.js';
 export const platforms={youtube:'YouTube',tiktok:'TikTok'};
 export function validAccount(raw,platform){
@@ -15,7 +16,7 @@ export function mediaForm(platform){return new ModalBuilder().setCustomId(`reque
 const symbol=(guild,name,fallback)=>{const e=getEmoji(guild,name,fallback);return e.id?`<:${e.name}:${e.id}>`:e.name;};
 export function ticketCard(meta,description,guild){
  const closed=meta.status==='closed';const assigned=Boolean(meta.assignee);
- const embed=new EmbedBuilder().setColor(closed?0x72796c:0xc6f65b).setTitle(`${meta.type==='media'?'Медиа':'Поддержка'} · #${meta.number||meta.owner.slice(-6)}`)
+ const embed=new EmbedBuilder().setColor(closed?0x72796c:0xc6f65b).setTitle(`${types[meta.type]||'Поддержка'} · #${meta.number||meta.owner.slice(-6)}`)
  .setDescription(description||'Описание пока не добавлено — напиши вопрос сообщением ниже.\n\nПоддержка ответит в этом канале.')
  .addFields({name:`${symbol(guild,'radar_clock','◷')} Статус`,value:closed?'Закрыт':assigned?'В работе':'Ожидает ответа',inline:true},{name:`${symbol(guild,'radar_info','●')} Автор`,value:`<@${meta.owner}>`,inline:true},{name:`${symbol(guild,'radar_support','🎧')} Специалист`,value:assigned?`<@${meta.assignee}>`:'Пока не назначен',inline:true})
  .setFooter({text:'RADAR SHOP · SUPPORT CENTER'});

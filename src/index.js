@@ -9,7 +9,8 @@ for(const key of ['DISCORD_TOKEN','GUILD_ID','STAFF_ROLE_ID']) if(!env[key]) thr
 const configuredSite=env.SITE_URL?.trim();
 const site=!configuredSite || new URL(configuredSite).hostname==='radar-shop.vladislavmoiseev474.chatgpt.site' ? 'https://radarshop.shop' : configuredSite;
 if(new URL(site).protocol!=='https:') throw new Error('SITE_URL должен использовать HTTPS');
-const client=new Client({intents:[GatewayIntentBits.Guilds]});
+const client=new Client({intents:[GatewayIntentBits.Guilds,GatewayIntentBits.GuildMembers]});
+const memberRoleId=env.MEMBER_ROLE_ID?.trim()||'1576016690792366242';
 const locks=new Set();
 let categoryId=env.TICKET_CATEGORY_ID;
 const roleFor=type=>type==='media'?(env.MEDIA_ROLE_ID||env.STAFF_ROLE_ID):env.STAFF_ROLE_ID;
@@ -19,6 +20,10 @@ client.once(Events.ClientReady,async()=>{
  try{
  const guild=await client.guilds.fetch(env.GUILD_ID);
  await guild.emojis.fetch();
+ const memberRole=await guild.roles.fetch(memberRoleId);
+ if(!memberRole||memberRole.managed||memberRole.id===guild.id)throw new Error('MEMBER_ROLE_ID должен указывать на обычную роль Мембер');
+ const me=await guild.members.fetchMe();
+ if(!me.permissions.has(P.ManageRoles)||me.roles.highest.comparePositionTo(memberRole)<=0)throw new Error('Выдай боту право Управлять ролями и поставь его роль выше Мембер');
  if(!categoryId){const all=await guild.channels.fetch();categoryId=all.find(c=>c?.type===ChannelType.GuildCategory&&c.name==='Обращения Radar Shop')?.id;}
  const category=categoryId?await guild.channels.fetch(categoryId):await guild.channels.create({name:'Обращения Radar Shop',type:ChannelType.GuildCategory,permissionOverwrites:[{id:guild.id,deny:[P.ViewChannel]},{id:client.user.id,allow:[P.ViewChannel,P.ManageChannels]}]});
  categoryId=category.id;
@@ -30,6 +35,11 @@ client.once(Events.ClientReady,async()=>{
  await guild.commands.create(new SlashCommandBuilder().setName('готов').setDescription('Выдать роль покупателя и попросить отзыв').setDefaultMemberPermissions(P.Administrator).addUserOption(o=>o.setName('покупатель').setDescription('Кому выдать роль покупателя').setRequired(true)).toJSON());
  console.log(`Radar Shop готов: ${client.user.tag}`);
  }catch(e){console.error('Ошибка настройки:',e.message);client.destroy();process.exitCode=1;}
+});
+client.on(Events.GuildMemberAdd,async member=>{
+ if(member.guild.id!==env.GUILD_ID||member.user.bot)return;
+ try{await member.roles.add(memberRoleId,'Автовыдача роли при входе в Radar Shop');}
+ catch(e){console.error('Не удалось выдать Мембер:',member.id,e.code||e.name);}
 });
 client.on(Events.InteractionCreate,async i=>{
  if(i.guildId && i.guildId!==env.GUILD_ID) return;
