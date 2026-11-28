@@ -79,7 +79,7 @@ client.on(Events.InteractionCreate,async i=>{
  const type=i.isStringSelectMenu()?i.values[0]:i.customId.split(':')[1]; if(!types[type])return;
  if(type==='media')return i.reply({...mediaChoice(i.guild),flags:MessageFlags.Ephemeral});
  const modal=new ModalBuilder().setCustomId(`request:${type}`).setTitle(types[type]);
- modal.addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('body').setLabel(type==='media'?'Расскажи о сотрудничестве':'Опиши вопрос и укажи товар').setPlaceholder('Не отправляй пароли, токены или данные карты.').setStyle(TextInputStyle.Paragraph).setMaxLength(1800).setRequired(false)));
+ modal.addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('body').setLabel(type==='media'?'Расскажи о сотрудничестве':'Опиши вопрос и укажи товар').setStyle(TextInputStyle.Paragraph).setMaxLength(1800).setRequired(false)));
  return i.showModal(modal);
  }
  if(i.isStringSelectMenu()&&i.customId==='media-platform'){
